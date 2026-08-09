@@ -28,17 +28,49 @@ export interface PortalUser {
   studentId?: string; // links student/assistant accounts to a Student record
 }
 
-/** Staff roles that appear on the schedule as class leads. */
-export const LEAD_ROLES: Role[] = ["instructor", "master"];
-/** Roles that can pick classes they help with. */
-export const HELPER_ROLES: Role[] = ["assistant", "instructor", "master"];
-/** Roles that can use messaging (assistants/instructors ↔ masters). */
-export const MESSAGING_ROLES: Role[] = ["assistant", "instructor", "master"];
+/**
+ * The school owner. Every other account messages him and only him, and he is
+ * the single account with administrative visibility (revenue, school-wide
+ * figures, student records).
+ */
+export const HEAD_MASTER_ID = "u-trudeau";
 
-export function canMessage(from: Role, to: Role): boolean {
-  if (from === "assistant" || from === "instructor") return to === "master";
-  if (from === "master") return to === "assistant" || to === "instructor";
-  return false;
+// ----- Capabilities -----
+// Permission questions are asked through these helpers rather than by
+// comparing roles at the call site, so the rules live in one place.
+
+/** Revenue, outstanding balances, and school-wide totals. Owner only. */
+export function canSeeSchoolData(user: PortalUser | null): boolean {
+  return user?.role === "admin";
+}
+
+/** Add, edit and promote students; take attendance; record payments. */
+export function canManageSchool(user: PortalUser | null): boolean {
+  return user?.role === "admin";
+}
+
+/** Roles that can be assigned to run a class. */
+export function canLeadClasses(user: PortalUser | null): boolean {
+  return (
+    user?.role === "admin" || user?.role === "master" || user?.role === "instructor"
+  );
+}
+
+/** Roles that stand in as a second pair of hands on the mat. */
+export function canAssistClasses(user: PortalUser | null): boolean {
+  return !!user && user.role !== "student";
+}
+
+/** Everyone may message the head master; the head master may reply to anyone. */
+export function canMessage(fromId: string, toId: string): boolean {
+  if (fromId === toId) return false;
+  return fromId === HEAD_MASTER_ID ? true : toId === HEAD_MASTER_ID;
+}
+
+/** Who this account is allowed to open a conversation with. */
+export function messageTargets(user: PortalUser | null): PortalUser[] {
+  if (!user) return [];
+  return DEMO_USERS.filter((u) => canMessage(user.id, u.id));
 }
 
 export interface Student {
@@ -114,17 +146,44 @@ export const PORTAL_BELTS = [
 // ----- Demo accounts (one per role, plus a second master to demo assignment) -----
 
 export const DEMO_USERS: PortalUser[] = [
-  { id: "u-trudeau", name: "Master Trudeau", role: "master", isHeadMaster: true, title: "Head Master · Owner" },
+  { id: HEAD_MASTER_ID, name: "Master Trudeau", role: "admin", isHeadMaster: true, title: "Head Master · Owner" },
   { id: "u-park", name: "Master Park", role: "master", title: "Master" },
   { id: "u-kim", name: "Instructor Kim", role: "instructor", title: "Instructor" },
   { id: "u-emma", name: "Emma Wilson", role: "assistant", title: "Assistant · Sr. Green", studentId: "s3" },
   { id: "u-sarah", name: "Sarah Johnson", role: "student", title: "Student · Blue Belt", studentId: "s1" },
-  { id: "u-desk", name: "Front Desk", role: "admin", title: "Admin · Front Desk" },
 ];
 
 export function userById(id: string): PortalUser | undefined {
   return DEMO_USERS.find((u) => u.id === id);
 }
+
+/**
+ * Sign-in credentials for the demo. These live in the client bundle on
+ * purpose — the site is a static export with no backend, so this is a
+ * showcase login, not a security boundary. Passwords are never written to
+ * localStorage; only the resolved PortalUser is.
+ */
+export interface DemoCredential {
+  userId: string;
+  email: string;
+  password: string;
+}
+
+export const DEMO_CREDENTIALS: DemoCredential[] = [
+  { userId: HEAD_MASTER_ID, email: "trudeau@troymartialarts.net", password: "dojang2024" },
+  { userId: "u-park", email: "park@troymartialarts.net", password: "dojang2024" },
+  { userId: "u-kim", email: "kim@troymartialarts.net", password: "dojang2024" },
+  { userId: "u-emma", email: "emma.w@email.com", password: "dojang2024" },
+  { userId: "u-sarah", email: "sarah.j@email.com", password: "dojang2024" },
+];
+
+export function credentialFor(userId: string): DemoCredential | undefined {
+  return DEMO_CREDENTIALS.find((c) => c.userId === userId);
+}
+
+export type SignInResult =
+  | { ok: true; user: PortalUser }
+  | { ok: false; field: "email" | "password"; error: string };
 
 // ----- Seed data (synthetic demo records) -----
 
@@ -188,7 +247,8 @@ const SEED: PortalData = {
     { id: "m1", fromId: "u-emma", fromName: "Emma Wilson", toId: "u-trudeau", toName: "Master Trudeau", text: "Master Trudeau, can I assist the Saturday beginner class this week?", ts: hoursAgoISO(26) },
     { id: "m2", fromId: "u-trudeau", fromName: "Master Trudeau", toId: "u-emma", toName: "Emma Wilson", text: "Absolutely — see you at 9:50 AM. Bring your sparring gear for the demo.", ts: hoursAgoISO(24) },
     { id: "m3", fromId: "u-kim", fromName: "Instructor Kim", toId: "u-trudeau", toName: "Master Trudeau", text: "The 11–15 intermediate group is ready for testing prep. Can we schedule belt testing for early August?", ts: hoursAgoISO(5) },
-    { id: "m4", fromId: "u-kim", fromName: "Instructor Kim", toId: "u-park", toName: "Master Park", text: "Master Park, could you cover my Tuesday adult beginner class next week?", ts: hoursAgoISO(3) },
+    { id: "m4", fromId: "u-kim", fromName: "Instructor Kim", toId: "u-trudeau", toName: "Master Trudeau", text: "Also — could someone cover my Tuesday adult beginner class next week?", ts: hoursAgoISO(3) },
+    { id: "m5", fromId: "u-sarah", fromName: "Sarah Johnson", toId: "u-trudeau", toName: "Master Trudeau", text: "Master Trudeau, how many more classes until I can test for Sr. Blue?", ts: hoursAgoISO(2) },
   ],
   staffing: {
     c1: { leads: ["u-kim"], helpers: ["u-emma"] },
@@ -212,6 +272,7 @@ interface PortalCtx {
   user: PortalUser | null;
   data: PortalData;
   login: (u: PortalUser) => void;
+  signIn: (email: string, password: string) => SignInResult;
   logout: () => void;
   resetDemo: () => void;
   addStudent: (s: Omit<Student, "id">) => void;
@@ -232,7 +293,12 @@ export function PortalProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<PortalUser | null>(null);
   const [data, setData] = useState<PortalData>(SEED);
 
-  // Hydrate from localStorage after mount (avoids SSR mismatch)
+  // Hydrate from localStorage after mount. This site is a static export, so
+  // every page is prerendered at build time; reading storage during render
+  // would desync hydration. The `ready` flag keeps the first client render
+  // identical to the prerendered markup, which makes a mount effect the right
+  // place to load persisted state despite the rule's general advice.
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     try {
       const raw = localStorage.getItem(DATA_KEY);
@@ -255,6 +321,7 @@ export function PortalProvider({ children }: { children: ReactNode }) {
     }
     setReady(true);
   }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   // Persist on change
   useEffect(() => {
@@ -272,6 +339,40 @@ export function PortalProvider({ children }: { children: ReactNode }) {
       localStorage.setItem(AUTH_KEY, JSON.stringify(u));
     } catch {}
   }, []);
+
+  const signIn = useCallback(
+    (email: string, password: string): SignInResult => {
+      const normalized = email.trim().toLowerCase();
+      const credential = DEMO_CREDENTIALS.find(
+        (c) => c.email.toLowerCase() === normalized
+      );
+      if (!credential) {
+        return {
+          ok: false,
+          field: "email",
+          error: "No account found with that email address.",
+        };
+      }
+      if (credential.password !== password) {
+        return {
+          ok: false,
+          field: "password",
+          error: "That password isn't right. Try again.",
+        };
+      }
+      const matched = userById(credential.userId);
+      if (!matched) {
+        return {
+          ok: false,
+          field: "email",
+          error: "That account is no longer active. Contact the front desk.",
+        };
+      }
+      login(matched);
+      return { ok: true, user: matched };
+    },
+    [login]
+  );
 
   const logout = useCallback(() => {
     setUser(null);
@@ -343,7 +444,7 @@ export function PortalProvider({ children }: { children: ReactNode }) {
     setUser((current) => {
       if (!current) return current;
       const to = userById(toId);
-      if (!to || !canMessage(current.role, to.role)) return current;
+      if (!to || !canMessage(current.id, to.id)) return current;
       const msg: Message = {
         id: crypto.randomUUID(),
         fromId: current.id,
@@ -391,6 +492,7 @@ export function PortalProvider({ children }: { children: ReactNode }) {
         user,
         data,
         login,
+        signIn,
         logout,
         resetDemo,
         addStudent,

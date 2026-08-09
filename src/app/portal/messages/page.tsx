@@ -3,9 +3,9 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  canMessage,
   DEMO_USERS,
-  MESSAGING_ROLES,
+  HEAD_MASTER_ID,
+  messageTargets,
   usePortal,
 } from "@/lib/portal/store";
 import { Card, inputCls, PageHeader, PrimaryButton } from "@/components/portal/ui";
@@ -25,15 +25,7 @@ export default function MessagesPage() {
   const [text, setText] = useState("");
 
   // Everyone this account is allowed to message
-  const targets = useMemo(
-    () =>
-      user
-        ? DEMO_USERS.filter(
-            (u) => u.id !== user.id && canMessage(user.role, u.role)
-          )
-        : [],
-    [user]
-  );
+  const targets = useMemo(() => messageTargets(user), [user]);
 
   const currentId =
     activeId ??
@@ -47,16 +39,15 @@ export default function MessagesPage() {
     targets[0]?.id ??
     null;
 
-  if (!user || !MESSAGING_ROLES.includes(user.role)) {
+  if (!user || targets.length === 0) {
     return (
       <div className="mx-auto max-w-md py-24 text-center">
         <span className="text-5xl">💬</span>
         <h1 className="mt-4 font-display text-2xl font-extrabold text-ink">
-          Messaging is for staff
+          No conversations available
         </h1>
         <p className="mt-2 text-sm text-ink-soft/70">
-          Assistants and instructors can message masters here. Students and
-          admin accounts don&apos;t use messaging.
+          This account doesn&apos;t have anyone to message right now.
         </p>
         <Link
           href="/portal/dashboard"
@@ -84,9 +75,9 @@ export default function MessagesPage() {
   }
 
   const ruleNote =
-    user.role === "master"
-      ? "As a master you can message assistants and instructors."
-      : "You can message masters — staff-to-staff chat goes through them.";
+    user.id === HEAD_MASTER_ID
+      ? "You can reply to anyone at the school."
+      : "Messages go directly to the head master.";
 
   return (
     <div>

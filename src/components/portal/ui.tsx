@@ -4,26 +4,30 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { BELT_RANKS } from "@/lib/data";
 import { usePortal } from "@/lib/portal/store";
+import { Icon, type IconName } from "@/components/portal/icons";
 
 /** Renders children only for admin accounts; everyone else sees a lock screen. */
 export function AdminGate({ children }: { children: ReactNode }) {
   const { user } = usePortal();
   if (user?.role !== "admin") {
     return (
-      <div className="mx-auto max-w-md py-24 text-center">
-        <span className="text-5xl">🔒</span>
-        <h1 className="mt-4 font-display text-2xl font-extrabold text-ink">
+      <div className="mx-auto max-w-md rounded-2xl border border-edge bg-panel px-6 py-16 text-center shadow-card">
+        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-canvas text-muted">
+          <Icon name="lock" className="h-5 w-5" />
+        </span>
+        <h1 className="mt-4 font-display text-xl font-extrabold text-graphite">
           Admin access only
         </h1>
-        <p className="mt-2 text-sm text-ink-soft/70">
+        <p className="mt-2 text-sm text-muted">
           Student records, attendance, and finances are only visible to admin
           accounts.
         </p>
         <Link
           href="/portal/dashboard"
-          className="mt-6 inline-block rounded-full bg-brand px-6 py-3 text-sm font-bold text-white shadow-pop"
+          className="mt-6 inline-flex items-center gap-2 rounded-xl bg-graphite px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-graphite/90"
         >
           Back to dashboard
+          <Icon name="arrowRight" className="h-4 w-4" />
         </Link>
       </div>
     );
@@ -32,7 +36,7 @@ export function AdminGate({ children }: { children: ReactNode }) {
 }
 
 export const inputCls =
-  "w-full rounded-xl border border-ink/15 bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-soft/40 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20";
+  "w-full rounded-xl border border-edge bg-panel px-3.5 py-2.5 text-sm text-graphite outline-none transition-colors placeholder:text-muted/60 focus:border-graphite focus:ring-4 focus:ring-graphite/10";
 
 export function PageHeader({
   title,
@@ -44,12 +48,12 @@ export function PageHeader({
   action?: ReactNode;
 }) {
   return (
-    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="font-display text-2xl font-extrabold text-ink sm:text-3xl">
+        <h1 className="font-display text-2xl font-extrabold tracking-tight text-graphite">
           {title}
         </h1>
-        {sub && <p className="mt-1 text-sm text-ink-soft/70">{sub}</p>}
+        {sub && <p className="mt-1 text-[15px] text-muted">{sub}</p>}
       </div>
       {action}
     </div>
@@ -64,7 +68,7 @@ export function Card({
   className?: string;
 }) {
   return (
-    <div className={`rounded-2xl border border-ink/8 bg-white shadow-lift ${className}`}>
+    <div className={`rounded-xl border border-edge bg-panel shadow-card ${className}`}>
       {children}
     </div>
   );
@@ -74,20 +78,29 @@ export function StatCard({
   label,
   value,
   hint,
-  accent = "text-ink",
+  icon,
+  accent = "text-graphite",
 }: {
   label: string;
   value: string;
   hint?: string;
+  icon?: IconName;
   accent?: string;
 }) {
   return (
     <Card className="p-5">
-      <p className="text-xs font-bold uppercase tracking-wider text-ink-soft/60">
-        {label}
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-[15px] font-medium text-graphite">{label}</p>
+        {icon && (
+          <span className={accent === "text-graphite" ? "text-muted" : accent}>
+            <Icon name={icon} className="h-[18px] w-[18px]" />
+          </span>
+        )}
+      </div>
+      <p className={`mt-3 font-display text-[30px] font-extrabold leading-none ${accent}`}>
+        {value}
       </p>
-      <p className={`mt-2 font-display text-3xl font-extrabold ${accent}`}>{value}</p>
-      {hint && <p className="mt-1 text-xs text-ink-soft/60">{hint}</p>}
+      {hint && <p className="mt-2 text-[13px] text-muted">{hint}</p>}
     </Card>
   );
 }
@@ -101,7 +114,7 @@ export function BeltBadge({ belt }: { belt: string }) {
       : BELT_RANKS[0]);
   return (
     <span
-      className="inline-block rounded-full border border-ink/10 px-3 py-1 text-xs font-bold"
+      className="inline-block rounded-full border border-black/10 px-2.5 py-1 text-xs font-semibold"
       style={{ backgroundColor: entry.color, color: entry.text }}
     >
       {belt}
@@ -109,21 +122,43 @@ export function BeltBadge({ belt }: { belt: string }) {
   );
 }
 
+/** Small colored disc matching a belt's rank color — used in list views. */
+export function BeltDot({
+  belt,
+  className = "h-3 w-3",
+}: {
+  belt: string;
+  className?: string;
+}) {
+  const entry =
+    BELT_RANKS.find((b) => b.name === belt) ??
+    (belt.includes("Black")
+      ? BELT_RANKS[BELT_RANKS.length - 1]
+      : BELT_RANKS[0]);
+  return (
+    <span
+      className={`inline-block shrink-0 rounded-full ring-1 ring-inset ring-black/15 ${className}`}
+      style={{ backgroundColor: entry.color }}
+      aria-hidden="true"
+    />
+  );
+}
+
 const STATUS_STYLES: Record<string, string> = {
-  Paid: "bg-green-100 text-green-800",
-  Pending: "bg-amber-100 text-amber-800",
-  Overdue: "bg-red-100 text-red-800",
-  Active: "bg-green-100 text-green-800",
-  Inactive: "bg-slate-100 text-slate-600",
-  Present: "bg-green-100 text-green-800",
-  Absent: "bg-red-100 text-red-800",
+  Paid: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
+  Pending: "bg-amber-50 text-amber-700 ring-amber-600/20",
+  Overdue: "bg-red-50 text-red-700 ring-red-600/20",
+  Active: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
+  Inactive: "bg-slate-100 text-slate-600 ring-slate-500/20",
+  Present: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
+  Absent: "bg-red-50 text-red-700 ring-red-600/20",
 };
 
 export function StatusBadge({ status }: { status: string }) {
   return (
     <span
-      className={`inline-block rounded-full px-2.5 py-1 text-xs font-bold ${
-        STATUS_STYLES[status] ?? "bg-slate-100 text-slate-600"
+      className={`inline-block rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${
+        STATUS_STYLES[status] ?? "bg-slate-100 text-slate-600 ring-slate-500/20"
       }`}
     >
       {status}
@@ -145,22 +180,22 @@ export function Modal({
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-graphite/40 p-4 backdrop-blur-sm"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={title}
     >
       <div
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-7 shadow-pop"
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-edge bg-panel p-6 shadow-lift"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-5 flex items-center justify-between">
-          <h2 className="font-display text-xl font-extrabold text-ink">{title}</h2>
+          <h2 className="font-display text-lg font-extrabold text-graphite">{title}</h2>
           <button
             onClick={onClose}
             aria-label="Close dialog"
-            className="flex h-8 w-8 items-center justify-center rounded-full text-ink-soft hover:bg-ink/5"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-canvas hover:text-graphite"
           >
             ✕
           </button>
@@ -186,7 +221,28 @@ export function PrimaryButton({
     <button
       type={type}
       onClick={onClick}
-      className={`rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white shadow-pop transition-all hover:-translate-y-0.5 hover:bg-brand-dark ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-xl bg-graphite px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-graphite/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-graphite ${className}`}
+    >
+      {children}
+    </button>
+  );
+}
+
+/** Neutral secondary action — pairs with PrimaryButton. */
+export function GhostButton({
+  children,
+  onClick,
+  className = "",
+}: {
+  children: ReactNode;
+  onClick?: () => void;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`inline-flex items-center justify-center gap-2 rounded-xl border border-edge bg-panel px-4 py-2.5 text-sm font-semibold text-graphite transition-colors hover:bg-canvas ${className}`}
     >
       {children}
     </button>

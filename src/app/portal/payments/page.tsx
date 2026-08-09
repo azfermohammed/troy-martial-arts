@@ -92,13 +92,15 @@ function PaymentsInner() {
       </div>
 
       <div className="mb-5 mt-8 flex flex-wrap items-center gap-3">
-        <div className="flex gap-1 rounded-full bg-white p-1 shadow-lift">
+        <div className="flex gap-1 rounded-full bg-graphite/[0.06] p-1">
           {(["All", "Paid", "Pending", "Overdue"] as Tab[]).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
-              className={`rounded-full px-4 py-2 text-xs font-bold transition-colors ${
-                tab === t ? "bg-brand text-white" : "text-ink-soft hover:bg-ink/5"
+              className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
+                tab === t
+                  ? "bg-panel text-graphite shadow-tab"
+                  : "text-graphite/70 hover:text-graphite"
               }`}
             >
               {t}
