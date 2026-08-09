@@ -27,6 +27,15 @@ jobs:
       - run: npm run build
         env:
           NEXT_PUBLIC_BASE_PATH: /troy-martial-arts
+          NEXT_PUBLIC_SITE_URL: https://azfermohammed.github.io
+          # Left unset on purpose: this deploy is a demo of a real school's
+          # site, so robots.txt disallows crawling and it can't outrank
+          # troymartialarts.net. Set to "true" only on the production host.
+          # NEXT_PUBLIC_ALLOW_INDEXING: "true"
+      # The opengraph-image route exports without a file extension; GitHub Pages
+      # would serve it as application/octet-stream and social crawlers reject
+      # that. Metadata points at this .png copy.
+      - run: cp out/opengraph-image out/opengraph-image.png
       - run: touch out/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

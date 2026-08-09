@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Troy Martial Arts">
+  <!-- Gold tile matching the TMA mark in the site header. -->
+  <rect width="64" height="64" rx="15" fill="#f5b301" />
+  <!-- Belt wrapping the tile, echoing the belt-stripe brand element. A solid
+       band and knot stay legible at 16px, where lettering would not. -->
+  <rect x="0" y="26" width="64" height="13" fill="#101f38" />
+  <rect x="24" y="21" width="16" height="23" rx="4" fill="#101f38" />
+  <rect x="27.5" y="24.5" width="9" height="16" rx="2" fill="#f5b301" />
+  <path d="M40 39h8l-3 12-5-6z" fill="#101f38" />
+  <path d="M24 39h-8l3 12 5-6z" fill="#101f38" />
+</svg>
