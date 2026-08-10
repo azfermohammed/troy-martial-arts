@@ -146,7 +146,7 @@ function StudentsInner() {
       <Card className="overflow-x-auto">
         <table className="w-full min-w-[720px] text-left text-sm">
           <thead>
-            <tr className="border-b border-ink/8 text-xs uppercase tracking-wider text-ink-soft/60">
+            <tr className="border-b border-ink/8 text-xs uppercase tracking-wider text-ink-soft/70">
               <th className="px-5 py-3.5 font-bold">Student</th>
               <th className="px-4 py-3.5 font-bold">Belt</th>
               <th className="px-4 py-3.5 font-bold">Program</th>
@@ -158,7 +158,7 @@ function StudentsInner() {
           <tbody>
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-5 py-10 text-center text-ink-soft/50">
+                <td colSpan={6} className="px-5 py-10 text-center text-ink-soft/70">
                   No students match.
                 </td>
               </tr>
@@ -174,7 +174,7 @@ function StudentsInner() {
                       </span>
                     )}
                   </p>
-                  <p className="text-xs text-ink-soft/60">
+                  <p className="text-xs text-ink-soft/70">
                     Age {s.age} · {s.email}
                   </p>
                 </td>

@@ -230,7 +230,7 @@ function ReviewsSection() {
               </blockquote>
               <figcaption className="mt-5 border-t border-ink/5 pt-4">
                 <p className="text-sm font-bold text-ink">{r.name}</p>
-                <p className="text-xs text-ink-soft/60">{r.context}</p>
+                <p className="text-xs text-ink-soft/70">{r.context}</p>
               </figcaption>
             </figure>
           ))}
@@ -291,7 +291,7 @@ function LocationSection() {
               <dt className="font-bold text-ink">📍</dt>
               <dd className="text-ink-soft">
                 {BIZ.address}
-                <span className="block text-ink-soft/60">{BIZ.addressNote}</span>
+                <span className="block text-ink-soft/70">{BIZ.addressNote}</span>
               </dd>
             </div>
             <div className="flex gap-3">

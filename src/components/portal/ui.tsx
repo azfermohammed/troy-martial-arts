@@ -36,7 +36,7 @@ export function AdminGate({ children }: { children: ReactNode }) {
 }
 
 export const inputCls =
-  "w-full rounded-xl border border-edge bg-panel px-3.5 py-2.5 text-sm text-graphite outline-none transition-colors placeholder:text-muted/60 focus:border-graphite focus:ring-4 focus:ring-graphite/10";
+  "w-full rounded-xl border border-edge bg-panel px-3.5 py-2.5 text-sm text-graphite outline-none transition-colors placeholder:text-muted focus:border-graphite focus:ring-4 focus:ring-graphite/10";
 
 export function PageHeader({
   title,

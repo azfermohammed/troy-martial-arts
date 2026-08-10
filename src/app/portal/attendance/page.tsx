@@ -110,7 +110,7 @@ function AttendanceInner() {
 
         <div className="mt-5 divide-y divide-ink/5 rounded-2xl border border-ink/8">
           {roster.length === 0 && (
-            <p className="px-5 py-8 text-center text-sm text-ink-soft/50">
+            <p className="px-5 py-8 text-center text-sm text-ink-soft/70">
               No active students in this program group.
             </p>
           )}
@@ -118,7 +118,7 @@ function AttendanceInner() {
             <div key={s.id} className="flex items-center justify-between gap-3 px-5 py-3">
               <div>
                 <p className="text-sm font-bold text-ink">{s.name}</p>
-                <p className="text-xs text-ink-soft/60">{s.belt}</p>
+                <p className="text-xs text-ink-soft/70">{s.belt}</p>
               </div>
               <div className="flex gap-1.5">
                 <button
@@ -170,7 +170,7 @@ function AttendanceInner() {
         <Card className="overflow-x-auto">
           <table className="w-full min-w-[560px] text-left text-sm">
             <thead>
-              <tr className="border-b border-ink/8 text-xs uppercase tracking-wider text-ink-soft/60">
+              <tr className="border-b border-ink/8 text-xs uppercase tracking-wider text-ink-soft/70">
                 <th className="px-5 py-3.5 font-bold">Date</th>
                 <th className="px-4 py-3.5 font-bold">Student</th>
                 <th className="px-4 py-3.5 font-bold">Class</th>

@@ -19,7 +19,7 @@ const ROLE_DOT: Record<Role, string> = {
 };
 
 const fieldCls =
-  "w-full rounded-xl border bg-panel py-2.5 pl-10 pr-3 text-sm text-graphite outline-none transition-colors placeholder:text-muted/60 focus:border-graphite focus:ring-4 focus:ring-graphite/10";
+  "w-full rounded-xl border bg-panel py-2.5 pl-10 pr-3 text-sm text-graphite outline-none transition-colors placeholder:text-muted focus:border-graphite focus:ring-4 focus:ring-graphite/10";
 
 export function LoginScreen() {
   const { signIn } = usePortal();

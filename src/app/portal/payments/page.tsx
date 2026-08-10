@@ -118,7 +118,7 @@ function PaymentsInner() {
       <Card className="overflow-x-auto">
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead>
-            <tr className="border-b border-ink/8 text-xs uppercase tracking-wider text-ink-soft/60">
+            <tr className="border-b border-ink/8 text-xs uppercase tracking-wider text-ink-soft/70">
               <th className="px-5 py-3.5 font-bold">Student</th>
               <th className="px-4 py-3.5 font-bold">Description</th>
               <th className="px-4 py-3.5 font-bold">Amount</th>
@@ -130,7 +130,7 @@ function PaymentsInner() {
           <tbody>
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-5 py-10 text-center text-ink-soft/50">
+                <td colSpan={6} className="px-5 py-10 text-center text-ink-soft/70">
                   No payments match.
                 </td>
               </tr>
@@ -155,7 +155,7 @@ function PaymentsInner() {
                       Mark paid
                     </button>
                   ) : (
-                    <span className="text-xs text-ink-soft/40">✓ settled</span>
+                    <span className="text-xs text-ink-soft/70">✓ settled</span>
                   )}
                 </td>
               </tr>

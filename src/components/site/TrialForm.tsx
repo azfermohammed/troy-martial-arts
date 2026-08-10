@@ -13,7 +13,7 @@ interface Lead {
 }
 
 const inputCls =
-  "w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-sm text-ink placeholder:text-ink-soft/40 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20";
+  "w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-sm text-ink placeholder:text-ink-soft/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20";
 
 export function TrialForm() {
   const [sent, setSent] = useState(false);
@@ -124,7 +124,7 @@ export function TrialForm() {
       >
         Request My 4-Week Trial →
       </button>
-      <p className="text-center text-xs text-ink-soft/50">
+      <p className="text-center text-xs text-ink-soft/70">
         No spam, no obligation — we&apos;ll just call to set up your first class.
       </p>
     </form>

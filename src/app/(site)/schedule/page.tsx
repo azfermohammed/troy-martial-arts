@@ -96,14 +96,14 @@ export default function SchedulePage() {
                 <p className="pb-3 text-center font-display text-sm font-extrabold uppercase tracking-widest text-ink">
                   {day}
                   {day === "Sat" && (
-                    <span className="block text-[10px] font-semibold normal-case tracking-normal text-ink-soft/60">
+                    <span className="block text-[10px] font-semibold normal-case tracking-normal text-ink-soft/70">
                       mornings
                     </span>
                   )}
                 </p>
                 <div className="space-y-2">
                   {sessions.length === 0 && (
-                    <p className="rounded-xl bg-cream py-4 text-center text-xs text-ink-soft/50">
+                    <p className="rounded-xl bg-cream py-4 text-center text-xs text-ink-soft/70">
                       No classes
                     </p>
                   )}

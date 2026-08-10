@@ -22,7 +22,9 @@
   --color-canvas: #f6f6f7;
   --color-panel: #ffffff;
   --color-edge: #e7e7ea;
-  --color-muted: #6b7280;
+  /* Darkened from #6b7280, which measured 4.48:1 on --color-canvas and so
+     missed WCAG AA for body text. This clears 4.5:1 on both canvas and panel. */
+  --color-muted: #68707e;
   --color-graphite: #111318;
 
   --shadow-lift: 0 12px 32px -12px rgb(16 31 56 / 0.18);

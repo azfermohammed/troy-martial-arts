@@ -87,7 +87,7 @@ export default function MessagesPage() {
         {/* Conversation list */}
         <Card className="self-start p-3">
           {targets.length === 0 && (
-            <p className="px-3 py-6 text-center text-sm text-ink-soft/60">
+            <p className="px-3 py-6 text-center text-sm text-ink-soft/70">
               Nobody to message yet.
             </p>
           )}
@@ -115,7 +115,7 @@ export default function MessagesPage() {
                     {t.name}
                     {t.isHeadMaster && " ⭐"}
                   </span>
-                  <span className="block truncate text-xs text-ink-soft/60">
+                  <span className="block truncate text-xs text-ink-soft/70">
                     {last ? last.text : t.title}
                   </span>
                 </span>
@@ -133,14 +133,14 @@ export default function MessagesPage() {
                   {DEMO_USERS.find((u) => u.id === currentId)?.name}
                   {DEMO_USERS.find((u) => u.id === currentId)?.isHeadMaster && " ⭐"}
                 </p>
-                <p className="text-xs text-ink-soft/60">
+                <p className="text-xs text-ink-soft/70">
                   {DEMO_USERS.find((u) => u.id === currentId)?.title}
                 </p>
               </div>
 
               <div className="flex-1 space-y-3 overflow-y-auto py-4">
                 {thread.length === 0 && (
-                  <p className="py-8 text-center text-sm text-ink-soft/50">
+                  <p className="py-8 text-center text-sm text-ink-soft/70">
                     No messages yet — say hello 👋
                   </p>
                 )}
@@ -156,7 +156,7 @@ export default function MessagesPage() {
                     <p>{m.text}</p>
                     <p
                       className={`mt-1 text-[10px] ${
-                        m.fromId === user.id ? "text-white/60" : "text-ink-soft/50"
+                        m.fromId === user.id ? "text-white/60" : "text-ink-soft/70"
                       }`}
                     >
                       {fmtTime(m.ts)}
@@ -177,7 +177,7 @@ export default function MessagesPage() {
               </div>
             </>
           ) : (
-            <p className="m-auto text-sm text-ink-soft/50">Select a conversation.</p>
+            <p className="m-auto text-sm text-ink-soft/70">Select a conversation.</p>
           )}
         </Card>
       </div>

@@ -68,7 +68,7 @@ export default function AboutPage() {
               first class, and she left with a great sense of accomplishment and
               confidence.&rdquo;
             </p>
-            <p className="mt-3 text-sm font-semibold text-ink-soft/60">
+            <p className="mt-3 text-sm font-semibold text-ink-soft/70">
               — a first-class parent, Google review
             </p>
             <div className="mt-6 grid gap-4 border-t border-ink/5 pt-6 text-sm text-ink-soft sm:grid-cols-2">
@@ -99,7 +99,7 @@ export default function AboutPage() {
                   {belt.name}
                 </span>
                 {i < BELT_RANKS.length - 1 && (
-                  <span aria-hidden className="text-white/30">
+                  <span aria-hidden className="text-white/50">
                     →
                   </span>
                 )}

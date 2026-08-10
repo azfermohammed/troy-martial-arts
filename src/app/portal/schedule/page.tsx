@@ -34,7 +34,7 @@ export default function PortalSchedulePage() {
                   >
                     {c.level}
                   </span>
-                  <p className="mt-2 text-xs font-semibold text-ink-soft/60">{c.belts}</p>
+                  <p className="mt-2 text-xs font-semibold text-ink-soft/70">{c.belts}</p>
                   <ul className="mt-3 space-y-1.5">
                     {c.blocks.map((b, i) => (
                       <li key={i} className="text-xs text-ink-soft">
