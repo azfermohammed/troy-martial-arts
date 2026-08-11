@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { BIZ, NAV_LINKS } from "@/lib/data";
 import { asset } from "@/lib/assetPath";
@@ -28,6 +28,29 @@ function Logo() {
 export function Navbar() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const menuId = useId();
+
+  // The open menu covers most of a phone screen, so the page behind it should
+  // not scroll, and Escape should dismiss it the way any overlay would.
+  useEffect(() => {
+    if (!open) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      toggleRef.current?.focus();
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [open]);
 
   return (
     <header className="sticky top-0 z-50 border-b border-ink/5 bg-paper/85 backdrop-blur-md">
@@ -66,10 +89,12 @@ export function Navbar() {
         </div>
 
         <button
+          ref={toggleRef}
           onClick={() => setOpen(!open)}
           className="flex h-10 w-10 items-center justify-center rounded-lg text-ink lg:hidden"
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
+          aria-controls={menuId}
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-6 w-6">
             {open ? (
@@ -82,7 +107,10 @@ export function Navbar() {
       </nav>
 
       {open && (
-        <div className="border-t border-ink/5 bg-paper px-5 pb-6 pt-2 lg:hidden">
+        <div
+          id={menuId}
+          className="border-t border-ink/5 bg-paper px-5 pb-6 pt-2 lg:hidden"
+        >
           {NAV_LINKS.map((link) => (
             <Link
               key={link.href}
