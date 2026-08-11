@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { PROGRAMS } from "@/lib/data";
 
 interface Lead {
@@ -12,23 +12,80 @@ interface Lead {
   ts: string;
 }
 
+type Field = "name" | "phone" | "email" | "program";
+type Errors = Partial<Record<Field, string>>;
+
 const inputCls =
-  "w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-sm text-ink placeholder:text-ink-soft/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20";
+  "w-full rounded-xl border bg-white px-4 py-3 text-sm text-ink placeholder:text-ink-soft/70 focus:outline-none focus:ring-2";
+const validCls = "border-ink/15 focus:border-brand focus:ring-brand/20";
+const invalidCls = "border-red-500 focus:border-red-600 focus:ring-red-500/25";
+
+/** Digits only — accepts (248) 555-0123, 248-555-0123, +1 248 555 0123. */
+function hasUsablePhone(value: string): boolean {
+  const digits = value.replace(/\D/g, "");
+  return digits.length >= 10 && digits.length <= 15;
+}
+
+function looksLikeEmail(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
+}
+
+function validate(values: Record<Field | "message", string>): Errors {
+  const errors: Errors = {};
+
+  if (!values.name.trim()) {
+    errors.name = "Please enter a name so we know who to greet.";
+  }
+
+  if (!values.phone.trim()) {
+    errors.phone = "We need a phone number to book your first class.";
+  } else if (!hasUsablePhone(values.phone)) {
+    errors.phone = "That doesn't look like a complete phone number.";
+  }
+
+  // Email is optional, but a typo'd address is worse than none at all.
+  if (values.email.trim() && !looksLikeEmail(values.email)) {
+    errors.email = "Check this address — it's missing an @ or a domain.";
+  }
+
+  if (!values.program) {
+    errors.program = "Pick a program, or choose “Not sure yet”.";
+  }
+
+  return errors;
+}
 
 export function TrialForm() {
   const [sent, setSent] = useState(false);
+  const [errors, setErrors] = useState<Errors>({});
+  const formRef = useRef<HTMLFormElement>(null);
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
-    const lead: Lead = {
+    const values = {
       name: String(fd.get("name") ?? ""),
       phone: String(fd.get("phone") ?? ""),
       email: String(fd.get("email") ?? ""),
       program: String(fd.get("program") ?? ""),
       message: String(fd.get("message") ?? ""),
-      ts: new Date().toISOString(),
     };
+
+    const found = validate(values);
+    setErrors(found);
+
+    const firstInvalid = (["name", "phone", "email", "program"] as Field[]).find(
+      (f) => found[f]
+    );
+    if (firstInvalid) {
+      // Move the user to the first problem rather than leaving them to hunt.
+      formRef.current
+        ?.querySelector<HTMLElement>(`[name="${firstInvalid}"]`)
+        ?.focus();
+      return;
+    }
+
+    const lead: Lead = { ...values, ts: new Date().toISOString() };
     // Demo mode: store the lead locally. Swap for an email/CRM endpoint in production.
     try {
       const key = "tma-trial-leads";
@@ -40,9 +97,28 @@ export function TrialForm() {
     setSent(true);
   }
 
+  /** Clear a field's error as soon as the visitor starts correcting it. */
+  function clearError(field: Field) {
+    setErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
+  }
+
+  function fieldProps(field: Field) {
+    return {
+      name: field,
+      id: field,
+      onInput: () => clearError(field),
+      "aria-invalid": errors[field] ? (true as const) : undefined,
+      "aria-describedby": errors[field] ? `${field}-error` : undefined,
+      className: `${inputCls} ${errors[field] ? invalidCls : validCls}`,
+    };
+  }
+
   if (sent) {
     return (
-      <div className="rounded-3xl border border-green-200 bg-green-50 p-10 text-center">
+      <div
+        role="status"
+        className="rounded-3xl border border-green-200 bg-green-50 p-10 text-center"
+      >
         <span className="text-5xl">🎉</span>
         <h3 className="mt-4 font-display text-2xl font-bold text-ink">
           You&apos;re on the mat!
@@ -56,45 +132,37 @@ export function TrialForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    // noValidate hands validation to us so the messages are styled, announced
+    // and consistent across browsers instead of native bubbles.
+    <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="name" className="mb-1.5 block text-sm font-bold text-ink">
             Parent / student name *
           </label>
-          <input id="name" name="name" required placeholder="Jane Kim" className={inputCls} />
+          <input {...fieldProps("name")} placeholder="Jane Kim" />
+          <FieldError field="name" message={errors.name} />
         </div>
         <div>
           <label htmlFor="phone" className="mb-1.5 block text-sm font-bold text-ink">
             Phone *
           </label>
-          <input
-            id="phone"
-            name="phone"
-            type="tel"
-            required
-            placeholder="(248) 555-0123"
-            className={inputCls}
-          />
+          <input {...fieldProps("phone")} type="tel" placeholder="(248) 555-0123" />
+          <FieldError field="phone" message={errors.phone} />
         </div>
       </div>
       <div>
         <label htmlFor="email" className="mb-1.5 block text-sm font-bold text-ink">
           Email
         </label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          placeholder="you@example.com"
-          className={inputCls}
-        />
+        <input {...fieldProps("email")} type="email" placeholder="you@example.com" />
+        <FieldError field="email" message={errors.email} />
       </div>
       <div>
         <label htmlFor="program" className="mb-1.5 block text-sm font-bold text-ink">
           Interested program *
         </label>
-        <select id="program" name="program" required className={inputCls} defaultValue="">
+        <select {...fieldProps("program")} defaultValue="">
           <option value="" disabled>
             Choose a program…
           </option>
@@ -105,6 +173,7 @@ export function TrialForm() {
           ))}
           <option value="Not sure">Not sure yet — help me choose</option>
         </select>
+        <FieldError field="program" message={errors.program} />
       </div>
       <div>
         <label htmlFor="message" className="mb-1.5 block text-sm font-bold text-ink">
@@ -115,7 +184,7 @@ export function TrialForm() {
           name="message"
           rows={3}
           placeholder="Ages of the kids, prior experience, preferred days…"
-          className={inputCls}
+          className={`${inputCls} ${validCls}`}
         />
       </div>
       <button
@@ -128,5 +197,19 @@ export function TrialForm() {
         No spam, no obligation — we&apos;ll just call to set up your first class.
       </p>
     </form>
+  );
+}
+
+function FieldError({ field, message }: { field: Field; message?: string }) {
+  if (!message) return null;
+  return (
+    <p
+      id={`${field}-error`}
+      role="alert"
+      className="mt-1.5 flex items-start gap-1.5 text-xs font-semibold text-red-700"
+    >
+      <span aria-hidden>⚠</span>
+      {message}
+    </p>
   );
 }
