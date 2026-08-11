@@ -17,6 +17,7 @@ import {
   PrimaryButton,
   StatusBadge,
 } from "@/components/portal/ui";
+import { useToast } from "@/components/portal/Toast";
 
 type Tab = "All" | "Assistants" | "Inactive";
 
@@ -34,6 +35,7 @@ const EMPTY_FORM = {
 
 function StudentsInner() {
   const { data, addStudent, updateStudent, deleteStudent } = usePortal();
+  const { notify } = useToast();
   const { students, payments } = data;
 
   const [tab, setTab] = useState<Tab>("All");
@@ -70,7 +72,12 @@ function StudentsInner() {
   function promote(s: Student) {
     const idx = PORTAL_BELTS.indexOf(s.belt as (typeof PORTAL_BELTS)[number]);
     if (idx >= 0 && idx < PORTAL_BELTS.length - 1) {
-      updateStudent(s.id, { belt: PORTAL_BELTS[idx + 1] });
+      const next = PORTAL_BELTS[idx + 1];
+      updateStudent(s.id, { belt: next });
+      notify(`${s.name} promoted to ${next}.`);
+    } else {
+      // Already at the highest rank — previously the button just did nothing.
+      notify(`${s.name} is already at ${s.belt}, the highest rank.`, "error");
     }
   }
 
@@ -90,8 +97,10 @@ function StudentsInner() {
     };
     if (editing) {
       updateStudent(editing.id, record);
+      notify(`Saved changes to ${record.name}.`);
     } else {
       addStudent(record);
+      notify(`${record.name} added to the roster.`);
     }
     setShowForm(false);
     setEditing(null);
@@ -322,7 +331,12 @@ function StudentsInner() {
           </button>
           <button
             onClick={() => {
-              if (confirmDelete) deleteStudent(confirmDelete.id);
+              if (confirmDelete) {
+                deleteStudent(confirmDelete.id);
+                notify(
+                  `${confirmDelete.name} removed, along with their payments and attendance.`
+                );
+              }
               setConfirmDelete(null);
             }}
             className="rounded-full bg-red-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-red-700"

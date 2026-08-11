@@ -14,6 +14,7 @@ import {
 } from "@/lib/portal/store";
 import { BrandMark, Icon, type IconName } from "@/components/portal/icons";
 import { LoginScreen } from "@/components/portal/LoginScreen";
+import { ToastProvider } from "@/components/portal/Toast";
 
 // Visibility is asked through the store's capability helpers rather than by
 // listing roles here, so the nav can't drift from the permission rules.
@@ -189,7 +190,9 @@ export default function PortalLayout({
 }) {
   return (
     <PortalProvider>
-      <Gate>{children}</Gate>
+      <ToastProvider>
+        <Gate>{children}</Gate>
+      </ToastProvider>
     </PortalProvider>
   );
 }

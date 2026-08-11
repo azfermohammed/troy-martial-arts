@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { SCHEDULE } from "@/lib/data";
 import { usePortal } from "@/lib/portal/store";
+import { useToast } from "@/components/portal/Toast";
 import {
   AdminGate,
   Card,
@@ -22,12 +23,12 @@ const CLASS_OPTIONS = SCHEDULE.map((c) => ({
 
 function AttendanceInner() {
   const { data, recordAttendance } = usePortal();
+  const { notify } = useToast();
   const { students, attendance } = data;
 
   const [date, setDate] = useState(today());
   const [classLabel, setClassLabel] = useState(CLASS_OPTIONS[0].label);
   const [marks, setMarks] = useState<Record<string, boolean>>({});
-  const [savedFlash, setSavedFlash] = useState(false);
   const [historyQuery, setHistoryQuery] = useState("");
 
   const selectedClass = CLASS_OPTIONS.find((c) => c.label === classLabel);
@@ -46,11 +47,17 @@ function AttendanceInner() {
       date,
       present,
     }));
-    if (records.length === 0) return;
+    // Pressing Save with nothing marked used to do nothing at all, with no
+    // indication of why.
+    if (records.length === 0) {
+      notify("Mark at least one student present or absent first.", "error");
+      return;
+    }
     recordAttendance(records);
     setMarks({});
-    setSavedFlash(true);
-    setTimeout(() => setSavedFlash(false), 2500);
+    notify(
+      `Saved ${records.length} check-in${records.length === 1 ? "" : "s"} for ${classLabel}.`
+    );
   }
 
   const history = useMemo(() => {
@@ -150,9 +157,6 @@ function AttendanceInner() {
           <PrimaryButton onClick={save}>
             Save {Object.keys(marks).length > 0 && `(${Object.keys(marks).length})`}
           </PrimaryButton>
-          {savedFlash && (
-            <span className="text-sm font-bold text-green-700">✓ Attendance saved</span>
-          )}
         </div>
       </Card>
 
