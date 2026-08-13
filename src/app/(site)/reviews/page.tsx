@@ -53,7 +53,7 @@ export default function ReviewsPage() {
                 </blockquote>
                 <figcaption className="mt-5 border-t border-ink/5 pt-4">
                   <p className="text-sm font-bold text-ink">{r.name}</p>
-                  <p className="text-xs text-ink-soft/60">{r.context}</p>
+                  <p className="text-xs text-ink-soft/70">{r.context}</p>
                 </figcaption>
               </figure>
             ))}

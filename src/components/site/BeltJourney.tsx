@@ -32,7 +32,7 @@ function BeltList({ belts }: { belts: Belt[] }) {
             {belt.name}
           </span>
           {i < belts.length - 1 && (
-            <span aria-hidden className="text-white/30">
+            <span aria-hidden className="text-white/50">
               →
             </span>
           )}

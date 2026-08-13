@@ -84,7 +84,8 @@ function Hero() {
                 / {BIZ.trial.headline}
               </span>
             </div>
-            <p className="mt-1.5 text-sm font-semibold text-white/90">{BIZ.trial.sub}</p>
+            {/* Full-strength white: at 90% this measured 4.24:1 on bg-brand. */}
+            <p className="mt-1.5 text-sm font-semibold text-white">{BIZ.trial.sub}</p>
           </div>
         </div>
       </Container>
@@ -151,7 +152,7 @@ function ProgramsSection() {
                   {p.tagline}
                 </p>
                 {p.classesPerWeek && (
-                  <p className="mt-3 text-xs font-semibold text-ink-soft/60">
+                  <p className="mt-3 text-xs font-semibold text-ink-soft/70">
                     {p.classesPerWeek}
                   </p>
                 )}
@@ -243,7 +244,7 @@ function InstructorsSection() {
           ))}
         </div>
 
-        <p className="mx-auto mt-8 max-w-2xl text-center text-xs leading-relaxed text-ink-soft/60">
+        <p className="mx-auto mt-8 max-w-2xl text-center text-xs leading-relaxed text-ink-soft/70">
           Every instructor is also a Team USA Certified Associate Coach and Safesport
           Instructor, Red Cross certified in First Aid/AED/CPR, and has passed a
           national background check.
@@ -279,7 +280,7 @@ function ReviewsSection() {
               </blockquote>
               <figcaption className="mt-5 border-t border-ink/5 pt-4">
                 <p className="text-sm font-bold text-ink">{r.name}</p>
-                <p className="text-xs text-ink-soft/60">{r.context}</p>
+                <p className="text-xs text-ink-soft/70">{r.context}</p>
               </figcaption>
             </figure>
             </Reveal>
@@ -348,16 +349,16 @@ function LocationSection() {
           />
           <dl className="mt-8 space-y-5 text-sm">
             <div>
-              <dt className="text-xs font-bold uppercase tracking-wider text-ink-soft/60">
+              <dt className="text-xs font-bold uppercase tracking-wider text-ink-soft/70">
                 Address
               </dt>
               <dd className="mt-1 text-ink-soft">
                 {BIZ.address}
-                <span className="block text-ink-soft/60">{BIZ.addressNote}</span>
+                <span className="block text-ink-soft/70">{BIZ.addressNote}</span>
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-bold uppercase tracking-wider text-ink-soft/60">
+              <dt className="text-xs font-bold uppercase tracking-wider text-ink-soft/70">
                 Phone
               </dt>
               <dd className="mt-1">
@@ -367,7 +368,7 @@ function LocationSection() {
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-bold uppercase tracking-wider text-ink-soft/60">
+              <dt className="text-xs font-bold uppercase tracking-wider text-ink-soft/70">
                 Hours
               </dt>
               <dd className="mt-1 text-ink-soft">{BIZ.hours}</dd>

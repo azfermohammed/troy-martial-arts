@@ -436,16 +436,20 @@ export const AGE_GROUPS: AgeGroup[] = [
 
 // ----- Belt journey -----
 
+// `text` is the foreground drawn on top of `color` in belt chips. Every pair
+// clears WCAG AA (4.5:1) for the small type those chips use — seven did not,
+// the worst being white on Sr. Green at 2.28:1. Each replacement stays within
+// its rank's hue rather than falling back to a neutral grey.
 export const BELT_RANKS = [
   { name: "White", color: "#f8fafc", text: "#101f38" },
-  { name: "Yellow", color: "#fcd34d", text: "#7c5800" },
-  { name: "Sr. Yellow", color: "#fbbf24", text: "#7c5800" },
+  { name: "Yellow", color: "#fcd34d", text: "#713f12" },
+  { name: "Sr. Yellow", color: "#fbbf24", text: "#713f12" },
   { name: "Green", color: "#4ade80", text: "#14532d" },
-  { name: "Sr. Green", color: "#22c55e", text: "#ffffff" },
-  { name: "Blue", color: "#60a5fa", text: "#1e3a8a" },
-  { name: "Sr. Blue", color: "#3b82f6", text: "#ffffff" },
-  { name: "Red", color: "#f87171", text: "#7f1d1d" },
-  { name: "Sr. Red", color: "#ef4444", text: "#ffffff" },
+  { name: "Sr. Green", color: "#22c55e", text: "#052e16" },
+  { name: "Blue", color: "#60a5fa", text: "#172554" },
+  { name: "Sr. Blue", color: "#3b82f6", text: "#0f172a" },
+  { name: "Red", color: "#f87171", text: "#450a0a" },
+  { name: "Sr. Red", color: "#ef4444", text: "#260404" },
   { name: "Bodan", color: "#b91c1c", text: "#ffffff" },
   { name: "Black Belt", color: "#101f38", text: "#ffffff" },
 ] as const;

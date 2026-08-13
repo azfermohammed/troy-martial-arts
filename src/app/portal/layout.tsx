@@ -72,7 +72,7 @@ function CredentialsForm() {
   }
 
   const field =
-    "w-full rounded-lg border border-edge bg-panel px-3.5 py-2.5 text-sm text-graphite placeholder:text-muted/60 focus:border-graphite/30 focus:outline-none focus:ring-2 focus:ring-graphite/10";
+    "w-full rounded-lg border border-edge bg-panel px-3.5 py-2.5 text-sm text-graphite placeholder:text-muted focus:border-graphite/30 focus:outline-none focus:ring-2 focus:ring-graphite/10";
 
   return (
     <form onSubmit={onSubmit} className="mt-8 space-y-3">
