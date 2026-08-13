@@ -69,7 +69,7 @@ export default function AboutPage() {
               first class, and she left with a great sense of accomplishment and
               confidence.&rdquo;
             </p>
-            <p className="mt-3 text-sm font-semibold text-ink-soft/60">
+            <p className="mt-3 text-sm font-semibold text-ink-soft/70">
               — a first-class parent, Google review
             </p>
             <ul className="mt-6 grid gap-3 border-t border-ink/5 pt-6 text-sm text-ink-soft sm:grid-cols-2">

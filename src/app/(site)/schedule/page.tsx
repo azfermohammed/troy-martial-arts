@@ -100,7 +100,7 @@ export default function SchedulePage() {
                     {DAY_FULL[day]}
                   </h2>
                   {sessions.length === 0 ? (
-                    <p className="mt-4 text-sm text-ink-soft/60">
+                    <p className="mt-4 text-sm text-ink-soft/70">
                       No classes for this belt.
                     </p>
                   ) : (

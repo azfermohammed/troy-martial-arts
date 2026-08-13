@@ -67,10 +67,10 @@ export default function ContactPage() {
               <h3 className="font-display text-lg font-bold text-ink">Find us</h3>
               <p className="mt-2 text-sm text-ink-soft">
                 {BIZ.address}
-                <span className="block text-ink-soft/60">{BIZ.addressNote}</span>
+                <span className="block text-ink-soft/70">{BIZ.addressNote}</span>
               </p>
               <p className="mt-3 text-sm text-ink-soft">
-                <span className="block text-xs font-bold uppercase tracking-wider text-ink-soft/60">
+                <span className="block text-xs font-bold uppercase tracking-wider text-ink-soft/70">
                   Hours
                 </span>
                 {BIZ.hours} · {BIZ.daysPerWeek}
