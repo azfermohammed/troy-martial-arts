@@ -15,6 +15,7 @@ import {
   Container,
   SectionHeading,
 } from "@/components/ui";
+import { AddToCalendar } from "@/components/site/AddToCalendar";
 
 const DAY_FULL: Record<string, string> = {
   Mon: "Monday",
@@ -76,6 +77,10 @@ export default function SchedulePage() {
                 {l}
               </button>
             ))}
+          </div>
+
+          <div className="mt-6">
+            <AddToCalendar sessions={visible} levelLabel={level} />
           </div>
 
           {level !== "All" && (
