@@ -1,8 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { beltToLevel, CLASS_SESSIONS, sessionLabel } from "@/lib/data";
+import {
+  beltToLevel,
+  CLASS_SESSIONS,
+  sessionLabel,
+  type ClassSession,
+} from "@/lib/data";
 import { usePortal } from "@/lib/portal/store";
+import { classToRegister, currentClass } from "@/lib/portal/now";
 import {
   AdminGate,
   Card,
@@ -23,13 +29,29 @@ const CLASS_OPTIONS = CLASS_SESSIONS.map((c) => ({
   session: c,
 }));
 
+const optionLabel = (session: ClassSession) =>
+  `${session.day} ${session.slot} · ${sessionLabel(session)}`;
+
+/**
+ * Open on the class actually on the mat — the one running now, or the one
+ * starting next. Attendance is taken during or just after a class, so the
+ * first entry in timetable order is almost never the one wanted.
+ */
+function defaultClassLabel(): string {
+  const session = classToRegister();
+  return session ? optionLabel(session) : CLASS_OPTIONS[0].label;
+}
+
 function AttendanceInner() {
   const { data, recordAttendance } = usePortal();
   const { students, attendance } = data;
 
   const [date, setDate] = useState(today());
-  const [classLabel, setClassLabel] = useState(CLASS_OPTIONS[0].label);
+  const [classLabel, setClassLabel] = useState(defaultClassLabel);
   const [marks, setMarks] = useState<Record<string, boolean>>({});
+  // Read once per render rather than on a timer: the page is opened at the
+  // moment attendance is taken, and a ticking clock would fight the roster.
+  const onTheMat = currentClass();
   const [savedFlash, setSavedFlash] = useState(false);
   const [historyQuery, setHistoryQuery] = useState("");
 
@@ -80,7 +102,11 @@ function AttendanceInner() {
     <div>
       <PageHeader
         title="Attendance"
-        sub={`${todayRecords.length} check-in${todayRecords.length === 1 ? "" : "s"} recorded today`}
+        sub={
+          onTheMat
+            ? `On the mat now — ${sessionLabel(onTheMat.session)}, ${onTheMat.minutesRemaining} min left`
+            : `${todayRecords.length} check-in${todayRecords.length === 1 ? "" : "s"} recorded today`
+        }
         action={
           <ExportButton
             base="attendance"
